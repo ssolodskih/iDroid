@@ -6,7 +6,7 @@ How to build iDroid from source, package the Android APK, deploy from a computer
 ## Build requirements
 
 - **macOS with Xcode:** the iOS SDK builds the components that run inside iOS
-  (`guest/audio`, `guest/camera`, `guest/clipboard`, `guest/dns`, `guest/installer`, `guest/location`, `guest/maps`, `guest/panel`, `guest/share`, `tests/guest`, and the Metal bundle).
+  (`guest/audio`, `guest/camera`, `guest/clipboard`, `guest/dns`, `guest/installer`, `guest/location`, `guest/automation`, `guest/maps`, `guest/panel`, `guest/share`, `tests/guest`, and the Metal bundle).
 - **Android SDK & NDK:** Android SDK (platform 37, build-tools) and NDK 29.
 - **Build tools:** CMake, Ninja, a JDK, Go (see `tools/fwprep/go.mod`), and Python 3
   ([`uv`](https://github.com/astral-sh/uv) for `fw/isa_census.py`).
@@ -36,6 +36,7 @@ scripts/build-audio.sh      # the speaker's driver      -> build/guest-audio
 scripts/build-dns.sh        # DNS for Network.framework -> build/guest-dns
 scripts/build-installer.sh  # IPA installer, Maps/share/sensors and Mac input agent -> build/guest-installer
 scripts/build-location.sh   # the location daemon       -> build/guest-location
+scripts/build-automation.sh # the automation daemon     -> build/guest-automation
 scripts/build-apk.sh        # the Android app           -> build/apk/idroid.apk
 ```
 

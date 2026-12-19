@@ -665,6 +665,14 @@ and malformed names. A standalone guest does not run the system daemons.
   PCM (Float32 on iPhone, signed 16-bit on iPad and Mac) to connected clients only while
   audio is playing. Everything above the driver
   (sessions, routing, volume, mixing) is unmodified iOS.
+- **Automation (`guest/automation`).** For tools on a computer that drive iOS as a phone:
+  `idroid-automation`, a daemon run as `mobile`, answers JSON requests on a Unix socket in
+  mobile's Library (`files/root/private/var/mobile/Library/idroid-automation/automation.sock`
+  on Android, reached with `adb shell run-as dev.idroid.panel`): the accessibility tree of the
+  apps on screen (AXRuntime, as VoiceOver reads it), the installed apps, launching and ending
+  them, opening URLs, typing into the focused field. Such a tool sends touches and keys over
+  the panel link, in the same coordinates. It switches application accessibility on at the
+  first request and off after 15 minutes without one ([automation.md](automation.md)).
 
 ## Repository layout
 
@@ -690,6 +698,7 @@ and malformed names. A standalone guest does not run the system daemons.
 | `guest/camera/` | Camera2 capture provider for the D27 guest (`scripts/build-camera.sh`) |
 | `guest/clipboard/` | on-demand plain-text clipboard helper between Android and iOS |
 | `guest/location/` | location daemon: the host's fixes to `locationd` as a simulated location (`scripts/build-location.sh`) |
+| `guest/automation/` | automation daemon: the screen's accessibility tree and the apps, for tools on a computer ([automation.md](automation.md), `scripts/build-automation.sh`) |
 | `guest/maps/` | Maps widget snapshot adapter: MapKit draws in-process so Home Screen widgets are not a black surface (`scripts/build-installer.sh`) |
 | `guest/panel/` | Core Motion plugin that publishes Android sensor samples to iOS (`idroid-sensors.dylib`, `scripts/build-installer.sh`) |
 | `guest/share/` | IPA share sheet, Install app, and read-only Android folder in Files (`scripts/build-installer.sh`) |
