@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- What idroid-automation asks of iOS: to read other apps' accessibility trees and type into
+     them (backboardd, the apps' accessibility servers), and to list, open and end apps and open
+     URLs (LaunchServices, SpringBoard). ikernel reads entitlements from the signature and
+     verifies nothing, so an ad hoc signature carries them; the accessibility servers read
+     them from the signature's DER form (scripts/build-automation.sh). -->
+<plist version="1.0">
+<dict>
+  <key>platform-application</key><true/>
+  <key>com.apple.private.security.no-sandbox</key><true/>
+  <key>com.apple.accessibility.api</key><true/>
+  <key>com.apple.accessibility.physicalinteraction.client</key><true/>
+  <key>com.apple.iphone.axserver-systemwide</key><true/>
+  <key>com.apple.private.accessibility.allow-client-access</key><true/>
+  <key>com.apple.private.accessibility.inspection</key><true/>
+  <key>com.apple.private.accessibility.automation</key><true/>
+  <key>com.apple.springboard.accessibility</key><true/>
+  <key>com.apple.backboardd.accessibility</key><true/>
+  <key>com.apple.private.coreservices.canmaplsdatabase</key><true/>
+  <key>com.apple.springboard.launchapplications</key><true/>
+  <key>com.apple.frontboard.launchapplications</key><true/>
+  <key>com.apple.springboard.opensensitiveurl</key><true/>
+  <key>com.apple.springboard.deliveropenurlusingworkspace</key><true/>
+</dict>
+</plist>

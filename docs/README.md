@@ -11,6 +11,8 @@ Developer and technical documentation for iDroid.
 - [Development & debugging](development.md) — `IDROID_TARGET` (`shell`, `app` or
   `local`), running tests, `ikernel` CLI options, `tools/panel.py`, `fwprep data`/`cache`
   workflows, and common debugging pitfalls.
+- [Automation](automation.md) — the automation daemon's socket and requests, for tools on a
+  computer that drive iOS through its accessibility tree.
 - [PACGA without a signal](pacga.md) — how `ikernel` rewrites the shared cache's trapping
   `pacga` to stubs on cores without pointer authentication.
 - [GPU engineering notes](gpu/README.md) — deep-dive investigations and Vulkan driver

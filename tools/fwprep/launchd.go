@@ -802,6 +802,7 @@ func pruneLaunchdDocWith(doc map[string]any, watch, appCryptex bool) {
 const installerJobKey = "/System/Library/LaunchDaemons/dev.idroid.installd.plist"
 const dnsJobKey = "/System/Library/LaunchDaemons/dev.idroid.dns.plist"
 const locationJobKey = "/System/Library/LaunchDaemons/dev.idroid.location.plist"
+const automationJobKey = "/System/Library/LaunchDaemons/dev.idroid.automation.plist"
 const mdnsJobKey = "/System/Library/LaunchDaemons/com.apple.mDNSResponder.plist"
 
 func installerJob() map[string]any {
@@ -826,18 +827,32 @@ func locationJob() map[string]any {
 	}
 }
 
-// Bump whenever installerJob, locationJob, or the DNS job definition changes.
-const ownJobsStampVersion = "own-v1"
+// The automation daemon (guest/automation): runs as mobile, whose accessibility settings it
+// switches, from the start, and waits on its socket until a tool on the computer asks.
+func automationJob() map[string]any {
+	return map[string]any{
+		"Label":            "dev.idroid.automation",
+		"ProgramArguments": []any{"/usr/libexec/idroid-automation"},
+		"UserName":         "mobile",
+		"RunAtLoad":        true,
+		"KeepAlive":        true,
+		"ProcessType":      "Background",
+	}
+}
+
+// Bump whenever installerJob, locationJob, automationJob, or the DNS job definition changes.
+const ownJobsStampVersion = "own-v2"
 
 func ownJobsStamp(root string, st os.FileInfo) string {
 	_, dnsErr := os.Stat(filepath.Join(root, "usr/libexec/idroid-dns"))
 	_, locErr := os.Stat(filepath.Join(root, "usr/libexec/idroid-location"))
+	_, autoErr := os.Stat(filepath.Join(root, "usr/libexec/idroid-automation"))
 	var ino uint64
 	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
 		ino = sys.Ino
 	}
-	return fmt.Sprintf("%s dns=%t loc=%t size=%d mtime=%d ino=%d\n",
-		ownJobsStampVersion, dnsErr == nil, locErr == nil, st.Size(), st.ModTime().UnixNano(), ino)
+	return fmt.Sprintf("%s dns=%t loc=%t auto=%t size=%d mtime=%d ino=%d\n",
+		ownJobsStampVersion, dnsErr == nil, locErr == nil, autoErr == nil, st.Size(), st.ModTime().UnixNano(), ino)
 }
 
 // ensureOwnJobs puts iDroid's daemons into /System/Library/xpc/launchd.plist where they are
@@ -930,6 +945,16 @@ func ownJobs(root string, lds map[string]any) bool {
 		lds[locationJobKey] = job
 	} else if os.IsNotExist(err) && lds[locationJobKey] != nil {
 		delete(lds, locationJobKey)
+		changed = true
+	}
+	// The automation daemon (guest/automation), where the app has put it there.
+	_, err = os.Stat(filepath.Join(root, "usr/libexec/idroid-automation"))
+	if err == nil {
+		job := automationJob()
+		changed = changed || !reflect.DeepEqual(lds[automationJobKey], job)
+		lds[automationJobKey] = job
+	} else if os.IsNotExist(err) && lds[automationJobKey] != nil {
+		delete(lds, automationJobKey)
 		changed = true
 	}
 	return changed
